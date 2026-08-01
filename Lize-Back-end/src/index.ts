@@ -9,6 +9,7 @@ import WebSocket  from  '@fastify/websocket'
 import cors from '@fastify/cors'
 import wsRoutes from './routes/wsRoute.js'
 import { userRoutes } from './routes/userRoute.js'
+import aiRoute from './routes/aiRoute.js'
 
 const app = Fastify()
 app.register(cors, {
@@ -22,7 +23,7 @@ app.register(messageRoute, { prefix: '/api/chats/:chatId/messages' })
 app.register(WebSocket )
 app.register(wsRoutes, {prefix:'/chat/ws'})
 app.register(userRoutes,{prefix:'/api/users'})
-
+app.register(aiRoute, { prefix: '/api/ai' })
 
 app.listen({ port: 3000 }, () => {
   console.log('Server running on port 3000')
