@@ -1,13 +1,27 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { askAiService } from "../service/aiService.js";
+import { askAiStreamService } from "../service/aiService.js";
 
 
-export const askAi = async(
-    request: FastifyRequest<{Body:{message:string}}>,
-    reply:FastifyReply
+export const askAi = async (
+    request: FastifyRequest<{ Body: { message: string } }>,
+    reply: FastifyReply
+
+) => {
+    const { message } = request.body
+    reply.raw.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+    })
+    const stream = await askAiStreamService(message)
     
-)=>{
-    const {message} = request.body
-    const answer = await askAiService(message)
-    return reply.send({answer})
+    for await(const chunk of stream){
+        const content = chunk.choices[0]?.delta?.content || ''
+        if(content){
+            reply.raw.write(`data: ${JSON.stringify({content})}\n\n`)
+        }
+    }
+    reply.raw.write('data: [DONE]\n\n')
+    reply.raw.end()
+
 }
