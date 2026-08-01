@@ -2,7 +2,6 @@ import { useState } from "react";
 import { loginApi } from "../api/loginApi";
 import { useNavigate } from "react-router-dom";
 
-
 const LoginForm = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -11,22 +10,32 @@ const LoginForm = () => {
     const handleSumbit = async (e: React.SyntheticEvent) => {
         e.preventDefault()
         const data = await loginApi(email, password)
-         console.log('data', data)
-        localStorage.setItem('token',data.token)
+        localStorage.setItem('token', data.token)
         navigate('/')
     }
 
     return (
-        <div>
-            <h2> Welcome!</h2>
-            <div>
-                <form onSubmit={handleSumbit}>
-                    <input placeholder="Write email..." value={email} onChange={(e) => setEmail(e.target.value)} />
-                    <input placeholder="Write password..." value={password} onChange={(e) => setPassword(e.target.value)} type="password"/>
-                <button type="submit"> Log in</button>
-                </form>
-            </div>
-        </div>
+        <form onSubmit={handleSumbit} className="flex flex-col gap-4">
+            <input
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <input
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                type="password"
+                className="border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <button
+                type="submit"
+                className="bg-blue-500 text-white rounded-lg px-4 py-2 font-medium hover:bg-blue-600 transition-colors"
+            >
+                Log in
+            </button>
+        </form>
     )
 }
 
