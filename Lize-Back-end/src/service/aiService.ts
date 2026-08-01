@@ -2,14 +2,19 @@ import Groq from 'groq-sdk'
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
 
-export const askAiStreamService = async (message: string) => {
+interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export const askAiStreamService = async (messages: ChatMessage[]) => {
   const stream = await groq.chat.completions.create({
     messages: [
-      { role: 'system', content: 'You are a friendly assistant on the Lize messenger. Give clear, to-the-point answers.' },
-      { role: 'user', content: message },
+      { role: 'system', content: 'Ты — дружелюбный ассистент в мессенджере Lize. Отвечай понятно и по делу.' },
+      ...messages,  
     ],
     model: 'llama-3.3-70b-versatile',
-    stream: true,  
+    stream: true,
   })
-  return stream  
+  return stream
 }
