@@ -5,6 +5,7 @@ import Slidebar from "../../../widgets/slidebar"
 import { MessageCircle } from "lucide-react"
 import axiosInstance from "../../../shared/api/axios"
 import SearchUserModal from "../../../features/search-user"
+import AiChat from "../../../features/ai-chat/ui/AiChat"
 
 const MainPage = () => {
     const [selectedChatId, setSelectedChatId] = useState<number | null>(null)
@@ -35,10 +36,7 @@ const MainPage = () => {
                     chatName={selectedChatName ?? ''}
                 />
             ) : (
-                <div className="hidden md:flex h-full flex-col justify-center items-center gap-3 bg-gray-100 dark:bg-gray-900 text-gray-400 dark:text-gray-500">
-                    <MessageCircle size={48} strokeWidth={1} />
-                    <p className="text-lg">Select a chat to start messaging</p>
-                </div>
+                <AiChat />
             )}
             {isModalState && (
                 <SearchUserModal
