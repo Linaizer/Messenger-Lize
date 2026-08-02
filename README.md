@@ -1,6 +1,6 @@
 # Lize 💬
 
-A fullstack real-time messenger pet project built to practice modern fullstack development — from REST API and WebSockets on the backend to Feature-Sliced Design on the frontend.
+A fullstack real-time messenger with an integrated AI assistant (chat, streaming, and RAG). Built to practice modern fullstack development — from REST APIs, WebSockets, and LLM integration on the backend to Feature-Sliced Design on the frontend.
 
 ---
 
@@ -9,10 +9,12 @@ A fullstack real-time messenger pet project built to practice modern fullstack d
 ### Backend
 - **Node.js + Fastify** — fast and lightweight HTTP server
 - **TypeScript** — static typing
-- **PostgreSQL** — relational database
+- **PostgreSQL + pgvector** — relational database with vector search
 - **Prisma** — ORM for database access
 - **JWT** — authentication via Bearer tokens
 - **WebSockets** (`@fastify/websocket`) — real-time messaging
+- **Groq API** — LLM inference (Llama) for the AI assistant
+- **@xenova/transformers** — local text embeddings for RAG
 
 ### Frontend
 - **React + TypeScript** — UI library
@@ -23,8 +25,9 @@ A fullstack real-time messenger pet project built to practice modern fullstack d
 - **Lucide React** — icons
 
 ### Tools
-- **Postman** — API testing
+- **Postman / Thunder Client** — API testing
 - **Prisma Studio** — database GUI
+- **Docker** — PostgreSQL (pgvector) container
 - **dotenv** — environment variables
 
 ---
@@ -32,27 +35,26 @@ A fullstack real-time messenger pet project built to practice modern fullstack d
 ## Architecture
 
 ### Backend
-Follows a layered architecture:
-```
+Layered architecture:
+
 Route → Controller → Service → Prisma
-```
 
 ### Frontend
 Follows **Feature-Sliced Design (FSD)**:
-```
+
 src/
   app/        — providers, router, styles
   pages/      — login, main, settings
   widgets/    — chat-list, chat-window, slidebar
-  features/   — auth-by-login, auth-by-registration, search-user
+  features/   — auth-by-login, auth-by-registration, search-user, ai-chat, rag
   entities/   — chat, message, user
   shared/     — api, config, lib, ui
-```
 
 ---
 
 ## Features
 
+### Messenger
 - Register and log in with JWT authentication
 - Protected routes — redirects to login if not authenticated
 - Create private chats by searching users
@@ -64,32 +66,38 @@ src/
 - Lazy loading for all pages
 - Responsive design — desktop grid + mobile bottom bar
 
+### AI Assistant
+- **Streaming chat** — LLM responses stream token-by-token over Server-Sent Events (SSE) for a live typing effect
+- **Conversation context** — the assistant remembers previous messages in the dialog
+- **RAG (Retrieval-Augmented Generation)** — load your own text into a knowledge base; it's chunked, embedded locally, and stored in PostgreSQL with pgvector. Questions are answered using semantic vector search over your data, so the model responds from your knowledge instead of guessing.
+
 ---
 
 ## Getting Started
 
 ### Prerequisites
 - Node.js 18+
-- PostgreSQL
+- Docker (for PostgreSQL with pgvector)
+
+### Database
+```bash
+# Start PostgreSQL with pgvector
+docker compose up -d
+
+# Enable the vector extension (once)
+docker exec -it lize-back-end-postgres-1 psql -U admin -d lize_db -c "CREATE EXTENSION IF NOT EXISTS vector;"
+```
 
 ### Backend
-
 ```bash
 cd Lize-Back-end
 npm install
-
-# Set up environment variables
 cp .env.example .env
-
-# Run database migrations
 npx prisma migrate dev
-
-# Start dev server
 npm run dev
 ```
 
 ### Frontend
-
 ```bash
 cd Lize-Front-end
 npm install
@@ -101,11 +109,9 @@ npm run dev
 ## Environment Variables
 
 Create a `.env` file in the backend root:
-
-```
-DATABASE_URL=postgresql://user:password@localhost:5432/lize
+DATABASE_URL=postgresql://admin:password@localhost:5432/lize_db
 JWT_SECRET=your_secret_key
-```
+GROQ_API_KEY=your_groq_api_key
 
 `.env` is listed in `.gitignore` — do not commit it.
 
@@ -123,11 +129,13 @@ JWT_SECRET=your_secret_key
 | POST | `/api/chats` | Create a new chat |
 | DELETE | `/api/chats/:id` | Delete a chat |
 | GET | `/api/chats/:chatId/messages` | Get chat messages |
+| POST | `/api/ai` | AI assistant — streaming chat (SSE) |
+| POST | `/rag/add` | Add text to the RAG knowledge base |
+| POST | `/rag/ask` | Ask a question answered via RAG |
 | WS | `/chat/ws/chat/:chatId?token=` | WebSocket connection |
 
 ---
 
 ## Contact
-
 - 📧 [ponomar.kolya10@gmail.com](mailto:ponomar.kolya10@gmail.com)
 - 💼 [LinkedIn](https://www.linkedin.com/in/mykola-ponomar-81717a32b/)
