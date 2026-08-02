@@ -1,12 +1,13 @@
-import { MessageCircle, Settings, Bot } from 'lucide-react'
+import { MessageCircle, Settings, Bot, Database } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 interface SlidebarProps {
     onAiClick: () => void
     onChatsClick: () => void
+    onRagClick: () => void
 }
 
-const Slidebar = ({ onAiClick,onChatsClick}: SlidebarProps) => {
+const Slidebar = ({ onAiClick, onChatsClick, onRagClick }: SlidebarProps) => {
     return (
         <>
             <div className='hidden md:flex h-full bg-white dark:bg-gray-900 flex-col items-center py-6 gap-6'>
@@ -19,6 +20,9 @@ const Slidebar = ({ onAiClick,onChatsClick}: SlidebarProps) => {
                 <button onClick={onAiClick} className='text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white size-6'>
                     <Bot />
                 </button>
+                <button onClick={onRagClick} className='text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white size-6'>
+                    <Database />
+                </button>
                 <Link to={'/settings'} className='text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white size-6 mt-auto'>
                     <Settings />
                 </Link>
@@ -30,6 +34,9 @@ const Slidebar = ({ onAiClick,onChatsClick}: SlidebarProps) => {
                 </button>
                 <button onClick={onAiClick} className='text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'>
                     <Bot size={24} />
+                </button>
+                <button onClick={onRagClick} className='text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'>
+                    <Database size={24} />
                 </button>
                 <Link to={'/settings'} className='text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'>
                     <Settings size={24} />
